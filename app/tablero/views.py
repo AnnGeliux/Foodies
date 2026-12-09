@@ -58,11 +58,13 @@ def _sqlstate(exc):
 
 def _registrar_error(procedimiento, exc):
     codigo = _sqlstate(exc)
+    destino = (
+        "SELECT portal.fn_registrar_error(%s, %s, %s)"
+        if procedimiento.startswith("portal.")
+        else "SELECT core.registrar_error(%s, %s, %s)"
+    )
     try:
-        db.ejecutar(
-            "SELECT core.registrar_error(%s, %s, %s)",
-            [procedimiento, str(codigo), _error_legible(exc)],
-        )
+        db.ejecutar(destino, [procedimiento, str(codigo), _error_legible(exc)])
     except DatabaseError:
         pass
 
@@ -285,7 +287,7 @@ def portal_organizacion(request):
                     aviso = f"Solicitud registrada con folio {fila[1]}."
                 except DatabaseError as exc:
                     error = _error_legible(exc)
-                    _registrar_error("usp_registrar_solicitud", exc)
+                    _registrar_error("portal.fn_registrar_solicitud", exc)
 
         cuenta = db.consultar("SELECT * FROM portal.v_mi_cuenta", todas=False)
         alimentos = db.consultar("SELECT id_alimento, nombre, unidad FROM portal.v_alimentos")
@@ -606,7 +608,10 @@ def surtir(request, id_solicitud):
     with db.rol_bd(usuario["rol"]):
         try:
             db.ejecutar("CALL core.usp_surtir_solicitud(%s, %s)", [id_solicitud, request.POST.get("fecha") or date.today()])
-            db.ejecutar("SELECT core.usp_refrescar_rpt_zona_mes()")
+            try:
+                db.ejecutar("SELECT core.usp_refrescar_rpt_zona_mes()")
+            except DatabaseError as exc:
+                _registrar_error("usp_refrescar_rpt_zona_mes", exc)
             return redirect("solicitud_detalle", id_solicitud=id_solicitud)
         except DatabaseError as exc:
             _registrar_error("usp_surtir_solicitud", exc)
@@ -659,19 +664,23 @@ def reportes(request):
                       agosto, septiembre, octubre, noviembre, diciembre
                  FROM core.rpt_zona_mes ORDER BY zona"""
         )
-        control = db.consultar(
-            "SELECT zona, enero FROM core.fn_control_zona_mes() ORDER BY zona"
-        )
+        control = db.consultar("SELECT * FROM core.fn_control_zona_mes() ORDER BY zona")
         ranking = db.consultar(
             """SELECT organizacion, zona, solicitudes_confirmadas, posicion
                  FROM core.v_ranking_organizaciones
                 ORDER BY posicion, organizacion"""
         )
 
-    control_enero = {f["zona"]: f["enero"] or 0 for f in control}
+    control_por_zona = {f["zona"]: f for f in (control or [])}
+    pivot_por_zona = {f["zona"]: f for f in (pivot or [])}
     diferencias = [
-        f["zona"] for f in pivot
-        if (f["enero"] or 0) != control_enero.get(f["zona"], 0)
+        zona
+        for zona in sorted(set(control_por_zona) | set(pivot_por_zona))
+        if any(
+            (pivot_por_zona.get(zona, {}).get(mes) or 0)
+            != (control_por_zona.get(zona, {}).get(mes) or 0)
+            for mes in MESES
+        )
     ]
     return render(
         request,

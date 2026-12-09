@@ -24,24 +24,18 @@ else:
     sys.exit("la base no respondió en 120 s")
 PY
 
-ESQUEMA=$(psql "$DATABASE_URL" -tAc \
-  "select 1 from information_schema.schemata where schema_name = 'core'" | tr -d '[:space:]')
+LISTO=$(psql "$DATABASE_URL" -tAc \
+  "select 1 from information_schema.columns
+    where table_schema = 'core' and table_name = 'organizaciones'
+      and column_name = 'documento_cifrado'" | tr -d '[:space:]')
 
-if [ "$ESQUEMA" != "1" ]; then
-  echo "== cargando esquema y seed (primer arranque) =="
+if [ "$LISTO" != "1" ]; then
+  echo "== esquema ausente o anterior: se recrea =="
   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 \
        -v crypto_key="$FOODIES_CRYPTO_KEY" \
        -f /app/sql/00-instalar.sql
 else
-  echo "== esquema core ya existe: no se recarga =="
-fi
-
-PORTAL=$(psql "$DATABASE_URL" -tAc \
-  "select 1 from information_schema.tables where table_schema = 'portal' and table_name = 'cuentas'" | tr -d '[:space:]')
-if [ "$PORTAL" != "1" ]; then
-  echo "== cargando el portal de donantes y organizaciones =="
-  psql "$DATABASE_URL" -v ON_ERROR_STOP=1 \
-       -f /app/sql/05-portal.sql
+  echo "== esquema al dia =="
 fi
 
 echo "== otorgando los roles al usuario de conexión =="
@@ -62,7 +56,7 @@ echo "== cuentas de práctica =="
 python manage.py sembrar_usuarios
 
 echo "== refrescando el reporte por zona y mes =="
-psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c "SELECT core.usp_refrescar_rpt_zona_mes();" >/dev/null || true
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c "SELECT core.usp_refrescar_rpt_zona_mes();" >/dev/null
 
 echo "== gunicorn =="
 exec gunicorn foodies.wsgi:application \

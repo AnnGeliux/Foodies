@@ -10,13 +10,8 @@ __pycache__
 .pytest_cache
 .coverage
 htmlcov
-evidence
-docs
 tests
-assets
-Foodies.bat
 *.log
-*.bak
 desktop.ini
 Thumbs.db
 .DS_Store

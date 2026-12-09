@@ -344,6 +344,26 @@ REVOKE ALL ON SCHEMA portal FROM PUBLIC;
 GRANT USAGE ON SCHEMA portal TO foodies_adm, foodies_alm, foodies_rep, foodies_ext;
 
 REVOKE ALL ON ALL TABLES    IN SCHEMA portal FROM PUBLIC;
+CREATE OR REPLACE FUNCTION portal.fn_registrar_error(
+    p_procedimiento text,
+    p_codigo        text,
+    p_mensaje       text
+) RETURNS void
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = portal, core, pg_catalog, public
+AS $$
+BEGIN
+    INSERT INTO core.bitacora_errores
+           (procedimiento, numero_error, mensaje_error, usuario_bd, usuario_app)
+    VALUES (left(p_procedimiento, 60),
+            left(p_codigo, 10),
+            left(p_mensaje, 500),
+            coalesce(nullif(current_setting('role', true), 'none'), 'foodies_ext'),
+            'portal:' || coalesce(portal.cuenta_actual()::text, 'anon'));
+END;
+$$;
+
 REVOKE ALL ON ALL SEQUENCES IN SCHEMA portal FROM PUBLIC;
 REVOKE ALL ON ALL FUNCTIONS IN SCHEMA portal FROM PUBLIC;
 
@@ -357,6 +377,8 @@ GRANT EXECUTE ON FUNCTION portal.fn_crear_intencion(integer, integer, numeric, d
     TO foodies_ext;
 
 GRANT EXECUTE ON FUNCTION portal.fn_registrar_solicitud(integer[], integer[])
+    TO foodies_ext;
+GRANT EXECUTE ON FUNCTION portal.fn_registrar_error(text, text, text)
     TO foodies_ext;
 
 GRANT SELECT, UPDATE ON portal.cuentas TO foodies_adm;

@@ -188,7 +188,7 @@ else:
     bad(f"APP-13: las conexiones crecieron de {antes_conn} a {despues_conn}")
 
 antes_conn = n_conexiones()
-cli_adm.get("/trazabilidad/999999/")
+cli_adm.get("/salidas/999999/origen/")
 despues_conn = n_conexiones()
 if despues_conn - antes_conn <= 1:
     ok("APP-13b: la conexión se cierra también cuando la petición falla")
@@ -293,6 +293,25 @@ if r.status_code == 200:
 else:
     bad(f"APP-17: status {r.status_code}")
 
+MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio",
+         "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"]
+
+db.ejecutar("SELECT core.usp_refrescar_rpt_zona_mes()")
+reporte = {f["zona"]: f for f in (db.consultar("SELECT * FROM core.rpt_zona_mes") or [])}
+control = {f["zona"]: f for f in (db.consultar("SELECT * FROM core.fn_control_zona_mes()") or [])}
+desalineadas = [
+    zona
+    for zona in sorted(set(reporte) | set(control))
+    if any(
+        (reporte.get(zona, {}).get(mes) or 0) != (control.get(zona, {}).get(mes) or 0)
+        for mes in MESES
+    )
+]
+if desalineadas:
+    bad(f"APP-18: el reporte no cuadra en {', '.join(desalineadas)}")
+else:
+    ok("APP-18: el reporte por zona cuadra con el control en los doce meses")
+
 db.ejecutar("DELETE FROM core.salidas_lote WHERE id_detalle IN (SELECT id_detalle FROM core.detalle_solicitudes WHERE id_solicitud = %s)", [id_sol])
 db.ejecutar("DELETE FROM core.detalle_solicitudes WHERE id_solicitud = %s", [id_sol])
 db.ejecutar("DELETE FROM core.solicitudes WHERE id_solicitud = %s", [id_sol])
@@ -300,6 +319,7 @@ db.ejecutar("DELETE FROM core.lotes WHERE id_alimento = %s", [id_alim])
 db.ejecutar("DELETE FROM core.alimentos WHERE id_alimento = %s", [id_alim])
 db.ejecutar("DELETE FROM core.organizaciones WHERE id_organizacion = %s", [id_org_dos])
 db.ejecutar("DELETE FROM core.donantes WHERE id_donante = %s", [id_don])
+db.ejecutar("SELECT core.usp_refrescar_rpt_zona_mes()")
 
 print()
 if FALLOS == 0:

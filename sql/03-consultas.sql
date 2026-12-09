@@ -82,7 +82,7 @@ BEGIN
     GET DIAGNOSTICS v_filas = ROW_COUNT;
     RETURN v_filas;
 END;
-$fn$ LANGUAGE plpgsql;
+$fn$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = core, pg_catalog, public;
 
 CREATE OR REPLACE VIEW core.v_rpt_zona_mes_filter AS
 SELECT o.zona::text AS zona,

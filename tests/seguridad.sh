@@ -6,6 +6,13 @@ CT="${CT:-foodies-db}"
 DBUSER="${DBUSER:-foodies}"
 DBNAME="${DBNAME:-foodies}"
 
+if [ -f .env ]; then
+    set -a
+    . ./.env
+    set +a
+fi
+CLAVE="${FOODIES_CRYPTO_KEY:-semilla-local}"
+
 FALLOS=0
 run() { docker exec -i "$CT" psql -U "$DBUSER" -d "$DBNAME" -q -t -A -v ON_ERROR_STOP=1 -c "$1" 2>&1; }
 ok()  { echo "OK: $1"; }
@@ -25,17 +32,17 @@ espera_valor() {  # $1 descripción, $2 comando, $3 valor esperado
 
 echo "== SEG-02/03. administración descifra RFC y documento =="
 espera_valor "SEG-02: foodies_adm descifra el RFC del donante 1" \
-  "SET ROLE foodies_adm; SELECT core.fn_donante_rfc(1, 'semilla-local');" \
+  "SET ROLE foodies_adm; SELECT core.fn_donante_rfc(1, '$CLAVE');" \
   "DAC010101AAA"
 
 espera_valor "SEG-03: foodies_adm descifra el documento de la organización 1" \
-  "BEGIN; UPDATE core.organizaciones SET documento_cifrado = pgp_sym_encrypt('ALV020202BBB', 'semilla-local') WHERE id_organizacion = 1; SET LOCAL ROLE foodies_adm; SELECT core.fn_organizacion_documento(1, 'semilla-local'); ROLLBACK;" \
+  "BEGIN; UPDATE core.organizaciones SET documento_cifrado = pgp_sym_encrypt('ALV020202BBB', '$CLAVE') WHERE id_organizacion = 1; SET LOCAL ROLE foodies_adm; SELECT core.fn_organizacion_documento(1, '$CLAVE'); ROLLBACK;" \
   "ALV020202BBB"
 
 echo ""
 echo "== SEG-04/13. el rol de almacén no descifra ni lee la columna =="
 espera_error "SEG-04: foodies_alm no puede ejecutar fn_donante_rfc" \
-  "SET ROLE foodies_alm; SELECT core.fn_donante_rfc(1, 'semilla-local');" \
+  "SET ROLE foodies_alm; SELECT core.fn_donante_rfc(1, '$CLAVE');" \
   "permission denied"
 espera_error "SEG-13: foodies_alm no puede leer rfc_cifrado" \
   "SET ROLE foodies_alm; SELECT rfc_cifrado FROM core.donantes LIMIT 1;" \
@@ -140,10 +147,10 @@ espera_error "SEG-12b: foodies_alm no puede cambiar el rol de una cuenta" \
 echo ""
 echo "== SEG-15. cada rol solo ejecuta las operaciones de su matriz =="
 espera_valor "SEG-15: foodies_adm sí inserta donantes" \
-  "BEGIN; SET LOCAL ROLE foodies_adm; INSERT INTO core.donantes (nombre, correo, rfc_cifrado, rfc_huella) VALUES ('Prov SEG15', 'prov.seg15@ejemplo.test', pgp_sym_encrypt('XAXX010101000','semilla-local'), digest('XAXX010101000','sha256')); SELECT 'ok'; ROLLBACK;" \
+  "BEGIN; SET LOCAL ROLE foodies_adm; INSERT INTO core.donantes (nombre, correo, rfc_cifrado, rfc_huella) VALUES ('Prov SEG15', 'prov.seg15@ejemplo.test', pgp_sym_encrypt('XAXX010101000','$CLAVE'), digest('XAXX010101000','sha256')); SELECT 'ok'; ROLLBACK;" \
   "ok"
 espera_error "SEG-15b: foodies_alm no inserta donantes" \
-  "SET ROLE foodies_alm; INSERT INTO core.donantes (nombre, correo, rfc_cifrado, rfc_huella) VALUES ('No', 'no.seg15@ejemplo.test', pgp_sym_encrypt('XAXX010101000','semilla-local'), digest('XAXX010101000','sha256'));" \
+  "SET ROLE foodies_alm; INSERT INTO core.donantes (nombre, correo, rfc_cifrado, rfc_huella) VALUES ('No', 'no.seg15@ejemplo.test', pgp_sym_encrypt('XAXX010101000','$CLAVE'), digest('XAXX010101000','sha256'));" \
   "permission denied"
 ID_SOL_MIN=$(run "SELECT COALESCE(min(id_solicitud), 1) FROM core.solicitudes WHERE estado = 'Pendiente';")
 espera_error "SEG-15c: foodies_rep no surte solicitudes" \
@@ -168,6 +175,12 @@ echo "== SEG-17. usuario de aplicación además del login compartido =="
 espera_valor "SEG-17: el espejo guarda usuario_bd y usuario_app" \
   "BEGIN; SET LOCAL foodies.usuario_app = 'almacen@foodies.test'; SET LOCAL ROLE foodies_alm; DO \$\$ BEGIN PERFORM core.usp_recibir_lote(1, 1, CURRENT_DATE, CURRENT_DATE + 40, 3); END \$\$; RESET ROLE; SELECT usuario_bd || '|' || usuario_app FROM core.lotes_insertados ORDER BY id_registro DESC LIMIT 1; ROLLBACK;" \
   "foodies_alm|almacen@foodies.test"
+
+echo ""
+echo "== SEG-18. el almacen refresca el reporte por zona =="
+espera_valor "SEG-18: foodies_alm refresca el reporte sin tocar la tabla" \
+  "SET ROLE foodies_alm; SELECT core.usp_refrescar_rpt_zona_mes() >= 0;" \
+  "t"
 
 echo ""
 if [[ "$FALLOS" -eq 0 ]]; then
