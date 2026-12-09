@@ -1,0 +1,57 @@
+{% extends "tablero/base.html" %}
+{% block titulo %}Cuentas por aprobar{% endblock %}
+{% block ruta %}Cuentas por aprobar{% endblock %}
+{% block contenido %}
+<h1>Cuentas por aprobar</h1>
+<p class="sub">Donantes y organizaciones que pidieron acceso. Hasta aprobarlas no existen en el catálogo;
+   sus cuentas activas viven en Catálogos → Donantes y Organizaciones.</p>
+
+{% if aviso %}<div class="aviso">{{ aviso }}</div>{% endif %}
+{% if error %}<div class="error">{{ error }}</div>{% endif %}
+
+{% if filas %}
+<table>
+  <thead>
+    <tr><th>#</th><th>Entidad</th><th>Tipo</th><th>Contacto</th><th>Datos</th><th>Estado</th><th>Acción</th></tr>
+  </thead>
+  <tbody>
+  {% for f in filas %}
+    <tr>
+      <td class="cifra">{{ f.id_cuenta }}</td>
+      <td><b>{{ f.entidad_nombre }}</b>
+        {% if f.nota %}<div style="color:var(--gris);font-size:12px;">“{{ f.nota }}”</div>{% endif %}
+      </td>
+      <td>{% if f.tipo == 'donante' %}<span class="pill">donante</span>{% else %}<span class="pill">organización</span>{% endif %}</td>
+      <td>{{ f.nombre }}<div style="color:var(--gris);font-size:12px;">{{ f.correo }}{% if f.telefono %} · {{ f.telefono }}{% endif %}</div></td>
+      <td>{% if f.tipo == 'donante' %}RFC cifrado{% else %}{{ f.zona }} · {{ f.beneficiarios }} benef.{% endif %}</td>
+      <td>
+        {% if f.estado == 'activo' %}<span class="pill ok">activa</span>
+        {% elif f.estado == 'rechazado' %}<span class="pill no">rechazada</span>
+        {% else %}<span class="pill warn">pendiente</span>{% endif %}
+        {% if f.motivo_rechazo %}<div style="color:var(--gris);font-size:12px;">{{ f.motivo_rechazo }}</div>{% endif %}
+      </td>
+      <td>
+        <div style="display:flex;flex-direction:column;gap:6px;min-width:190px;">
+          <form method="post" style="display:flex;gap:6px;margin:0;">
+            {% csrf_token %}
+            <input type="hidden" name="id_cuenta" value="{{ f.id_cuenta }}">
+            <input type="hidden" name="accion" value="aprobar">
+            <button type="submit" style="margin:0;padding:6px 12px;">Aprobar</button>
+          </form>
+          <form method="post" style="display:flex;gap:6px;margin:0;">
+            {% csrf_token %}
+            <input type="hidden" name="id_cuenta" value="{{ f.id_cuenta }}">
+            <input type="hidden" name="accion" value="rechazar">
+            <input name="motivo" placeholder="Motivo del rechazo" required style="flex:1;padding:6px 8px;">
+            <button type="submit" style="margin:0;padding:6px 10px;background:#912018;">Rechazar</button>
+          </form>
+        </div>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="vacio">No hay cuentas pendientes de aprobación.</p>
+{% endif %}
+{% endblock %}

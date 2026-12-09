@@ -1,0 +1,35 @@
+{% extends "tablero/base.html" %}
+{% block titulo %}Reportes{% endblock %}
+{% block contenido %}
+<h1>Reportes por zona y mes</h1>
+<p class="sub">Tabla destino del PIVOT (<code>core.rpt_zona_mes</code>), por mes de confirmación.</p>
+{% if diferencias %}
+  <div class="error">Discrepancia con la consulta de control en: {{ diferencias|join:", " }}</div>
+{% else %}
+  <div class="aviso">La pantalla coincide con la consulta de control.</div>
+{% endif %}
+<table>
+  <tr><th>Zona</th>{% for m in meses %}<th>{{ m|slice:":3" }}</th>{% endfor %}</tr>
+  {% for f in pivot %}
+  <tr>
+    <td>{{ f.zona }}</td>
+    <td>{{ f.enero|default_if_none:"" }}</td><td>{{ f.febrero|default_if_none:"" }}</td>
+    <td>{{ f.marzo|default_if_none:"" }}</td><td>{{ f.abril|default_if_none:"" }}</td>
+    <td>{{ f.mayo|default_if_none:"" }}</td><td>{{ f.junio|default_if_none:"" }}</td>
+    <td>{{ f.julio|default_if_none:"" }}</td><td>{{ f.agosto|default_if_none:"" }}</td>
+    <td>{{ f.septiembre|default_if_none:"" }}</td><td>{{ f.octubre|default_if_none:"" }}</td>
+    <td>{{ f.noviembre|default_if_none:"" }}</td><td>{{ f.diciembre|default_if_none:"" }}</td>
+  </tr>
+  {% empty %}
+  <tr><td colspan="13">Sin datos: administración debe refrescar el reporte.</td></tr>
+  {% endfor %}
+</table>
+
+<h1 style="font-size:18px;margin-top:28px">Ranking de organizaciones</h1>
+<table>
+  <tr><th>#</th><th>Organización</th><th>Zona</th><th>Confirmadas</th></tr>
+  {% for r in ranking %}
+  <tr><td>{{ r.posicion }}</td><td>{{ r.organizacion }}</td><td>{{ r.zona }}</td><td>{{ r.solicitudes_confirmadas }}</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

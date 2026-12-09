@@ -1,0 +1,68 @@
+{% extends "tablero/base.html" %}
+{% block titulo %}{{ ficha.titulo }}{% endblock %}
+{% block ruta %}Catálogos / {{ ficha.titulo }}{% endblock %}
+{% block contenido %}
+<h1>{{ ficha.titulo }}</h1>
+<p class="sub">Catálogo del dominio. {% if tipo == 'donantes' %}El RFC se guarda cifrado con AES-256; la base nunca lo devuelve en claro.{% elif tipo == 'organizaciones' %}Zona geográfica tomada del dominio <span class="mono">core.zona_geografica</span>.{% else %}Unidad tomada del dominio <span class="mono">core.unidad_inventario</span>.{% endif %}</p>
+
+{% if aviso %}<div class="aviso">{{ aviso }}</div>{% endif %}
+{% if error %}<div class="error">{{ error }}</div>{% endif %}
+
+<form class="ficha" method="post">
+  {% csrf_token %}
+  <input type="hidden" name="tipo" value="{{ tipo }}">
+  {% if tipo == 'alimentos' %}
+    <label for="nombre">Nombre</label>
+    <input id="nombre" name="nombre" required placeholder="Arroz Blanco Grano Largo">
+    <label for="unidad">Unidad</label>
+    <select id="unidad" name="unidad" required>
+      <option value="kg">Kilogramo</option>
+      <option value="litro">Litro</option>
+      <option value="pieza">Pieza</option>
+      <option value="caja">Caja</option>
+    </select>
+    <label for="categoria">Categoría (opcional)</label>
+    <input id="categoria" name="categoria" placeholder="Abarrotes">
+  {% elif tipo == 'donantes' %}
+    <label for="nombre">Nombre o razón social</label>
+    <input id="nombre" name="nombre" required placeholder="Distribuidora Alimentaria del Centro">
+    <label for="correo">Correo de contacto</label>
+    <input id="correo" name="correo" type="email" required placeholder="contacto@ejemplo.org">
+    <label for="rfc">RFC (se cifra al guardar)</label>
+    <input id="rfc" name="rfc" required maxlength="13" class="mono" placeholder="DAC900101AB1">
+  {% else %}
+    <label for="nombre">Nombre</label>
+    <input id="nombre" name="nombre" required placeholder="Comedor Comunitario Esperanza">
+    <label for="zona">Zona</label>
+    <select id="zona" name="zona" required>
+      <option value="Zona Sur">Zona Sur</option>
+      <option value="Zona Norte">Zona Norte</option>
+      <option value="Zona Oriente">Zona Oriente</option>
+      <option value="Zona Poniente">Zona Poniente</option>
+    </select>
+    <label for="beneficiarios">Beneficiarios activos</label>
+    <input id="beneficiarios" name="beneficiarios" type="number" min="0" value="0">
+    <label for="documento">Documento (se cifra al guardar)</label>
+    <input id="documento" name="documento" maxlength="40" class="mono" placeholder="Acta constitutiva o registro">
+  {% endif %}
+  <button type="submit">Agregar {{ ficha.singular }}</button>
+</form>
+
+<table>
+  <thead><tr>{% for c in ficha.columnas %}<th>{{ c }}</th>{% endfor %}</tr></thead>
+  <tbody>
+  {% for f in filas %}
+    <tr>
+      <td class="mono">{{ f.id }}</td>
+      <td>{{ f.nombre }}</td>
+      <td class="mono">{{ f.detalle|default:"—" }}</td>
+      {% if ficha.extra %}<td class="mono">{{ f.extra|default:"—" }}</td>{% endif %}
+      {% if ficha.documento %}<td class="mono">{{ f.documento|default:"—" }}</td>{% endif %}
+      <td>{% if f.activo %}<span class="pill ok">activo</span>{% else %}<span class="pill no">inactivo</span>{% endif %}</td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="{{ ficha.columnas|length }}" class="vacio">Sin registros todavía.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

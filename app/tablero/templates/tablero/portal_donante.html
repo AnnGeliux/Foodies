@@ -1,0 +1,58 @@
+{% extends "tablero/base.html" %}
+{% block titulo %}Mis donativos{% endblock %}
+{% block ruta %}Mis donativos{% endblock %}
+{% block contenido %}
+<h1>{{ cuenta.entidad_nombre }}</h1>
+<p class="sub">Propón un donativo; el banco confirma la recepción cuando recibe el producto.</p>
+
+{% if aviso %}<div class="aviso">{{ aviso }}</div>{% endif %}
+{% if error %}<div class="error">{{ error }}</div>{% endif %}
+
+<div class="tarjetas">
+  <div class="tarjeta"><span>Propuestos</span><b>{{ resumen.pendientes }}</b></div>
+  <div class="tarjeta"><span>Recibidos</span><b>{{ resumen.recibidas }}</b></div>
+  <div class="tarjeta"><span>Rechazados</span><b>{{ resumen.rechazadas }}</b></div>
+</div>
+
+<h2>Proponer un donativo</h2>
+<form class="ficha" method="post">
+  {% csrf_token %}
+  <label for="id_alimento">Alimento</label>
+  <select id="id_alimento" name="id_alimento" required>
+    <option value="">Elige…</option>
+    {% for a in alimentos %}<option value="{{ a.id_alimento }}">{{ a.nombre }} ({{ a.unidad }})</option>{% endfor %}
+  </select>
+  <label for="cantidad">Cantidad</label>
+  <input id="cantidad" name="cantidad" type="number" min="1" step="1" required placeholder="20">
+  <label for="fecha_estimada">Fecha estimada de entrega</label>
+  <input id="fecha_estimada" name="fecha_estimada" type="date" value="{{ hoy|date:'Y-m-d' }}" required>
+  <label for="nota">Nota (opcional)</label>
+  <input id="nota" name="nota" maxlength="200" placeholder="Marca, presentación, horario…">
+  <button type="submit">Proponer donativo</button>
+</form>
+
+<h2>Historial</h2>
+{% if filas %}
+<table>
+  <thead><tr><th>#</th><th>Alimento</th><th>Cantidad</th><th>Entrega</th><th>Estado</th><th>Lote</th></tr></thead>
+  <tbody>
+  {% for f in filas %}
+    <tr>
+      <td class="cifra">{{ f.id_intencion }}</td>
+      <td>{{ f.alimento }}</td>
+      <td class="cifra">{{ f.cantidad|floatformat:0 }} {{ f.unidad }}</td>
+      <td class="cifra">{{ f.fecha_estimada|date:"d/m/Y" }}</td>
+      <td>
+        {% if f.estado == 'Recibida' %}<span class="pill ok">Recibido</span>
+        {% elif f.estado == 'Rechazada' %}<span class="pill no">Rechazado</span>
+        {% else %}<span class="pill warn">En revisión</span>{% endif %}
+      </td>
+      <td class="cifra">{% if f.id_lote %}{{ f.id_lote }}{% else %}—{% endif %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="vacio">Todavía no has propuesto ningún donativo.</p>
+{% endif %}
+{% endblock %}

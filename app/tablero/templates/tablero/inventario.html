@@ -1,0 +1,28 @@
+{% extends "tablero/base.html" %}
+{% block titulo %}Inventario{% endblock %}
+{% block contenido %}
+<h1>Inventario y vigencia</h1>
+<p class="sub">Clasificación calculada por la vista <code>core.v_lotes_vigencia</code>.</p>
+
+<div class="tarjetas">
+  {% for etiqueta, total in resumen.items %}
+    <div class="tarjeta"><b>{{ total }}</b><span>{{ etiqueta }}</span></div>
+  {% endfor %}
+</div>
+
+<table>
+  <tr><th>Lote</th><th>Alimento</th><th>Caducidad</th><th>Existencia</th><th>Días</th><th>Vigencia</th></tr>
+  {% for f in filas %}
+  <tr>
+    <td>{{ f.id_lote }}</td>
+    <td>{{ f.alimento }}</td>
+    <td>{{ f.caducidad }}</td>
+    <td>{{ f.existencia }}</td>
+    <td>{{ f.dias_para_caducar }}</td>
+    <td>{{ f.vigencia }}</td>
+  </tr>
+  {% empty %}
+  <tr><td colspan="6">Sin lotes.</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "tablero/base.html" %}
+{% block titulo %}Recibir lote{% endblock %}
+{% block contenido %}
+<h1>Recibir lote</h1>
+<p class="sub">Llama a <code>core.usp_recibir_lote</code>: valida catálogo, fechas y existencia.</p>
+{% if aviso %}<div class="aviso">{{ aviso }}</div>{% endif %}
+{% if error %}<div class="error">{{ error }}</div>{% endif %}
+<form class="ficha" method="post">
+  {% csrf_token %}
+  <label for="id_alimento">Alimento</label>
+  <select id="id_alimento" name="id_alimento" required>
+    {% for a in alimentos %}<option value="{{ a.id_alimento }}">{{ a.nombre }} ({{ a.unidad }})</option>{% endfor %}
+  </select>
+  <label for="id_donante">Donante</label>
+  <select id="id_donante" name="id_donante" required>
+    {% for d in donantes %}<option value="{{ d.id_donante }}">{{ d.nombre }}</option>{% endfor %}
+  </select>
+  <label for="fecha_recepcion">Fecha de recepción</label>
+  <input id="fecha_recepcion" name="fecha_recepcion" type="date" value="{{ hoy|date:'Y-m-d' }}" required>
+  <label for="caducidad">Caducidad</label>
+  <input id="caducidad" name="caducidad" type="date" required>
+  <label for="existencia">Existencia (entera)</label>
+  <input id="existencia" name="existencia" type="number" min="1" step="1" required>
+  <button type="submit">Registrar lote</button>
+</form>
+{% endblock %}

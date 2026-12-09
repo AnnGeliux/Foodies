@@ -1,0 +1,48 @@
+{% extends "tablero/base.html" %}
+{% block titulo %}Auditoría{% endblock %}
+{% block ruta %}Control / Auditoría{% endblock %}
+{% block contenido %}
+<h1>Auditoría</h1>
+<p class="sub">Nueve tablas espejo más la bitácora de errores. Cada cambio guarda el valor anterior, el nuevo, la marca de tiempo y quién lo hizo.</p>
+
+<div class="tarjetas">
+  {% for c in conteos %}
+    <div class="tarjeta"><b>{{ c.n }}</b><span>{{ c.tabla }}</span></div>
+  {% endfor %}
+</div>
+
+<h2>Lotes modificados</h2>
+<table>
+  <thead><tr><th>Lote</th><th>Antes</th><th>Después</th><th>Cuándo</th><th>Usuario</th></tr></thead>
+  <tbody>
+  {% for l in lotes %}
+    <tr><td class="mono">{{ l.id_lote }}</td><td class="mono">{{ l.existencia_anterior }}</td>
+        <td class="mono">{{ l.existencia_actual }}</td><td>{{ l.fecha_actualizacion|date:"d/m/Y H:i" }}</td>
+        <td class="mono">{{ l.usuario_app|default:"—" }}</td></tr>
+  {% empty %}<tr><td colspan="5" class="vacio">Sin cambios registrados.</td></tr>{% endfor %}
+  </tbody>
+</table>
+
+<h2>Cambios de estado en solicitudes</h2>
+<table>
+  <thead><tr><th>Folio</th><th>Antes</th><th>Después</th><th>Cuándo</th><th>Usuario</th></tr></thead>
+  <tbody>
+  {% for s in solicitudes %}
+    <tr><td class="mono">{{ s.folio }}</td><td>{{ s.estado_anterior }}</td><td>{{ s.estado_actual }}</td>
+        <td>{{ s.fecha_actualizacion|date:"d/m/Y H:i" }}</td><td class="mono">{{ s.usuario_app|default:"—" }}</td></tr>
+  {% empty %}<tr><td colspan="5" class="vacio">Sin cambios de estado.</td></tr>{% endfor %}
+  </tbody>
+</table>
+
+<h2>Bitácora de errores</h2>
+<table>
+  <thead><tr><th>Cuándo</th><th>Procedimiento</th><th>Código</th><th>Mensaje</th><th>Usuario</th></tr></thead>
+  <tbody>
+  {% for e in errores %}
+    <tr><td>{{ e.fecha_hora|date:"d/m/Y H:i:s" }}</td><td class="mono">{{ e.procedimiento }}</td>
+        <td><span class="pill no">{{ e.numero_error }}</span></td><td>{{ e.mensaje_error }}</td>
+        <td class="mono">{{ e.usuario_app|default:"—" }}</td></tr>
+  {% empty %}<tr><td colspan="5" class="vacio">Sin errores registrados.</td></tr>{% endfor %}
+  </tbody>
+</table>
+{% endblock %}

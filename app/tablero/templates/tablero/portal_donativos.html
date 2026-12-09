@@ -1,0 +1,44 @@
+{% extends "tablero/base.html" %}
+{% block titulo %}Donativos por recibir{% endblock %}
+{% block ruta %}Donativos por recibir{% endblock %}
+{% block contenido %}
+<h1>Donativos por recibir</h1>
+<p class="sub">Lo que los donantes propusieron. Al recibirlo se crea el lote y el inventario se mueve aquí, nunca desde el portal.</p>
+
+{% if aviso %}<div class="aviso">{{ aviso }}</div>{% endif %}
+{% if error %}<div class="error">{{ error }}</div>{% endif %}
+
+{% if filas %}
+<table>
+  <thead>
+    <tr><th>#</th><th>Donante</th><th>Alimento</th><th>Cantidad</th><th>Entrega</th><th>Nota</th><th>Recibir</th></tr>
+  </thead>
+  <tbody>
+  {% for f in filas %}
+    <tr>
+      <td class="cifra">{{ f.id_intencion }}</td>
+      <td><b>{{ f.donante_entidad }}</b>
+        <div style="color:var(--gris);font-size:12px;">{{ f.donante }} · {{ f.correo }}</div></td>
+      <td>{{ f.alimento }}</td>
+      <td class="cifra">{{ f.cantidad|floatformat:0 }} {{ f.unidad }}</td>
+      <td class="cifra">{{ f.fecha_estimada|date:"d/m/Y" }}</td>
+      <td style="color:var(--gris);font-size:12px;">{{ f.nota|default:"—" }}</td>
+      <td>
+        <form method="post" style="display:flex;gap:6px;align-items:center;">
+          {% csrf_token %}
+          <input type="hidden" name="id_intencion" value="{{ f.id_intencion }}">
+          <input name="cantidad" type="number" min="1" step="1" value="{{ f.cantidad|floatformat:0 }}"
+                 title="Cantidad recibida" style="width:76px;padding:6px 8px;">
+          <input name="caducidad" type="date" required title="Caducidad del lote"
+                 style="width:140px;padding:6px 8px;">
+          <button type="submit" style="margin:0;padding:6px 10px;">Recibir</button>
+        </form>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="vacio">No hay donativos pendientes de recibir.</p>
+{% endif %}
+{% endblock %}

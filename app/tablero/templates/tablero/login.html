@@ -1,0 +1,33 @@
+{% extends "tablero/base.html" %}
+{% block titulo %}Entrar{% endblock %}
+{% block ruta %}Acceso{% endblock %}
+{% block contenido %}
+<style>
+  main { max-width:none; padding:0 20px; }
+  .acceso { max-width:400px; margin:9vh auto 0; }
+  .acceso h1 { font-size:26px; margin-bottom:2px; }
+  .acceso .sub { margin-bottom:20px; }
+  .acceso form.ficha { max-width:400px; box-shadow:0 1px 3px rgba(16,24,40,.08); }
+  .acceso button { width:100%; margin-top:20px; }
+  .acceso .pie { text-align:center; margin-top:18px; font-size:13px; color:var(--gris); }
+  .acceso .pie a { display:block; margin-top:6px; }
+</style>
+<div class="acceso">
+  <h1>Entrar</h1>
+  <p class="sub">Trazabilidad del banco de alimentos.</p>
+  {% if aviso %}<div class="aviso">{{ aviso }}</div>{% endif %}
+  {% if error %}<div class="error">{{ error }}</div>{% endif %}
+  <form class="ficha" method="post">
+    {% csrf_token %}
+    <label for="correo">Correo</label>
+    <input id="correo" name="correo" type="email" required autofocus placeholder="admin@foodies.test">
+    <label for="clave">Contraseña</label>
+    <input id="clave" name="clave" type="password" required>
+    <button type="submit">Entrar</button>
+  </form>
+  <p class="pie">
+    ¿Eres donante u organización?
+    <a class="enlace" href="{% url 'registro' %}">Crea tu cuenta aquí</a>
+  </p>
+</div>
+{% endblock %}

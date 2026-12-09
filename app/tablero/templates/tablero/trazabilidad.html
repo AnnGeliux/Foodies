@@ -1,0 +1,16 @@
+{% extends "tablero/base.html" %}
+{% block titulo %}Origen de la salida{% endblock %}
+{% block contenido %}
+<h1>Origen de la salida {{ fila.id_salida }}</h1>
+<p class="sub">Salida → detalle → solicitud → organización → lote → alimento → donante.</p>
+<table>
+  <tr><th>Campo</th><th>Valor</th></tr>
+  <tr><td>Folio</td><td>{{ fila.folio }}</td></tr>
+  <tr><td>Organización</td><td>{{ fila.organizacion }} ({{ fila.zona }})</td></tr>
+  <tr><td>Alimento</td><td>{{ fila.alimento }}</td></tr>
+  <tr><td>Cantidad</td><td>{{ fila.cantidad }} {{ fila.unidad }}</td></tr>
+  <tr><td>Lote</td><td>{{ fila.id_lote }} · caduca {{ fila.caducidad }}</td></tr>
+  <tr><td>Donante</td><td>{{ fila.donante }} ({{ fila.donante_correo }})</td></tr>
+  <tr><td>Fecha de salida</td><td>{{ fila.fecha_salida }}</td></tr>
+</table>
+{% endblock %}

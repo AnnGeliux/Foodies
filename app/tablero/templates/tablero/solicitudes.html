@@ -1,0 +1,20 @@
+{% extends "tablero/base.html" %}
+{% block titulo %}Solicitudes{% endblock %}
+{% block contenido %}
+<h1>Solicitudes</h1>
+<p class="sub">Cada rol ve solo su alcance; el filtro se aplica en la consulta.</p>
+<table>
+  <tr><th>Folio</th><th>Organización</th><th>Estado</th><th>Captura</th><th></th></tr>
+  {% for f in filas %}
+  <tr>
+    <td>{{ f.folio }}</td>
+    <td>{{ f.organizacion }}</td>
+    <td>{{ f.estado }}</td>
+    <td>{{ f.fecha_captura }}</td>
+    <td class="acciones"><a href="{% url 'solicitud_detalle' f.id_solicitud %}">Abrir</a></td>
+  </tr>
+  {% empty %}
+  <tr><td colspan="5">Sin solicitudes.</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

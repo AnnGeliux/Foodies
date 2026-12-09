@@ -1,0 +1,41 @@
+{% extends "tablero/base.html" %}
+{% block titulo %}Nueva solicitud{% endblock %}
+{% block contenido %}
+<h1>Registrar solicitud</h1>
+<p class="sub">La organización se elige en el formulario; el almacén puede capturar para cualquiera.</p>
+{% if aviso %}<div class="aviso">{{ aviso }}</div>{% endif %}
+{% if error %}<div class="error">{{ error }}</div>{% endif %}
+<form class="ficha" method="post">
+  {% csrf_token %}
+  {% if organizaciones %}
+  <label for="id_organizacion">Organización</label>
+  <select id="id_organizacion" name="id_organizacion" required>
+    {% for o in organizaciones %}<option value="{{ o.id_organizacion }}">{{ o.nombre }}</option>{% endfor %}
+  </select>
+  {% endif %}
+  <div id="renglones">
+    <div class="renglon">
+      <div>
+        <label>Alimento</label>
+        <select name="id_alimento" required>
+          {% for a in alimentos %}<option value="{{ a.id_alimento }}">{{ a.nombre }} ({{ a.unidad }})</option>{% endfor %}
+        </select>
+      </div>
+      <div>
+        <label>Cantidad</label>
+        <input name="cantidad" type="number" min="1" step="1" required>
+      </div>
+    </div>
+  </div>
+  <button type="button" id="otro" style="background:#fff;color:var(--acento);border:1px solid var(--linea);margin-top:10px;">+ Otro alimento</button>
+  <button type="submit">Registrar</button>
+</form>
+<script>
+  document.getElementById("otro").addEventListener("click", function () {
+    var caja = document.getElementById("renglones");
+    var copia = caja.firstElementChild.cloneNode(true);
+    copia.querySelector("input").value = "";
+    caja.appendChild(copia);
+  });
+</script>
+{% endblock %}

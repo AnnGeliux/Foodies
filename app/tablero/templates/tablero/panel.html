@@ -1,0 +1,32 @@
+{% extends "tablero/base.html" %}
+{% block titulo %}Panel{% endblock %}
+{% block contenido %}
+<h1>Hola, {{ usuario.nombre }}</h1>
+<p class="sub">Rol activo: {{ usuario.rol }}. Las tarjetas muestran lo que este rol puede ver.</p>
+
+<div class="tarjetas">
+  {% for clave, valor in datos.items %}
+    <div class="tarjeta"><b>{{ valor }}</b><span>{{ clave }}</span></div>
+  {% endfor %}
+</div>
+
+<div class="tarjetas">
+  {% for url, texto in accesos %}
+    <div class="tarjeta"><a href="{% url url %}" style="color:var(--acento);text-decoration:none;font-weight:600">{{ texto }}</a></div>
+  {% endfor %}
+</div>
+
+{% if pendientes %}
+<h1 style="font-size:18px;margin-top:28px">Solicitudes pendientes</h1>
+<table>
+  <tr><th>Folio</th><th>Captura</th><th></th></tr>
+  {% for p in pendientes %}
+  <tr>
+    <td>{{ p.folio }}</td>
+    <td>{{ p.fecha_confirmacion|default:"—" }}</td>
+    <td class="acciones"><a href="{% url 'solicitud_detalle' p.id_solicitud %}">Abrir</a></td>
+  </tr>
+  {% endfor %}
+</table>
+{% endif %}
+{% endblock %}

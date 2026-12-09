@@ -1,0 +1,7 @@
+{% extends "tablero/base.html" %}
+{% block titulo %}Sin permiso{% endblock %}
+{% block contenido %}
+<h1>Sin permiso</h1>
+<p class="sub">Tu rol no tiene acceso a esta vista. El servidor rechazó la operación (403).</p>
+<a href="{% url 'panel' %}">Volver al panel</a>
+{% endblock %}

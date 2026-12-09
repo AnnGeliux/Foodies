@@ -1,0 +1,97 @@
+{% extends "tablero/base.html" %}
+{% block titulo %}Mis solicitudes{% endblock %}
+{% block ruta %}Mis solicitudes{% endblock %}
+{% block contenido %}
+<h1>{{ cuenta.entidad_nombre }}</h1>
+<p class="sub">{{ cuenta.zona }} · {{ cuenta.beneficiarios }} beneficiarios activos</p>
+
+{% if aviso %}<div class="aviso">{{ aviso }}</div>{% endif %}
+{% if error %}<div class="error">{{ error }}</div>{% endif %}
+
+<div class="tarjetas">
+  <div class="tarjeta"><span>Solicitudes</span><b>{{ resumen.total }}</b></div>
+  <div class="tarjeta"><span>Pendientes</span><b>{{ resumen.pendientes }}</b></div>
+  <div class="tarjeta"><span>Surtidas</span><b>{{ resumen.confirmadas }}</b></div>
+</div>
+
+<h2>Nueva solicitud</h2>
+<form class="ficha" method="post" id="form-solicitud">
+  {% csrf_token %}
+  <div id="renglones">
+    <div class="renglon" style="display:grid;grid-template-columns:2fr 1fr;gap:10px;">
+      <div>
+        <label>Alimento</label>
+        <select name="id_alimento" required>
+          <option value="">Elige…</option>
+          {% for a in alimentos %}<option value="{{ a.id_alimento }}">{{ a.nombre }} ({{ a.unidad }})</option>{% endfor %}
+        </select>
+      </div>
+      <div>
+        <label>Cantidad</label>
+        <input name="cantidad" type="number" min="1" step="1" required placeholder="10">
+      </div>
+    </div>
+  </div>
+  <button type="button" id="otro" style="background:#fff;color:var(--acento);border:1px solid var(--linea);margin-top:10px;">
+    + Otro alimento
+  </button>
+  <button type="submit">Enviar solicitud</button>
+</form>
+
+<h2>Historial</h2>
+{% if solicitudes %}
+<table>
+  <thead><tr><th>Folio</th><th>Fecha</th><th>Estado</th><th>Renglones</th></tr></thead>
+  <tbody>
+  {% for s in solicitudes %}
+    <tr>
+      <td class="cifra">{{ s.folio }}</td>
+      <td class="cifra">{{ s.fecha_captura|date:"d/m/Y" }}</td>
+      <td>
+        {% if s.estado == 'Confirmada' %}<span class="pill ok">Surtida</span>
+        {% elif s.estado == 'Cancelada' %}<span class="pill no">Cancelada</span>
+        {% else %}<span class="pill warn">Pendiente</span>{% endif %}
+      </td>
+      <td>
+        {% for d in detalle %}{% if d.id_solicitud == s.id_solicitud %}
+          {{ d.alimento }}: {{ d.surtido|floatformat:0 }}/{{ d.cantidad_solicitada|floatformat:0 }}<br>
+        {% endif %}{% endfor %}
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="vacio">Todavía no has registrado solicitudes.</p>
+{% endif %}
+
+<h2>Lo que has recibido</h2>
+{% if salidas %}
+<table>
+  <thead><tr><th>Folio</th><th>Alimento</th><th>Cantidad</th><th>Fecha</th><th>Donante</th></tr></thead>
+  <tbody>
+  {% for x in salidas %}
+    <tr>
+      <td class="cifra">{{ x.folio }}</td>
+      <td>{{ x.alimento }}</td>
+      <td class="cifra">{{ x.cantidad|floatformat:0 }}</td>
+      <td class="cifra">{{ x.fecha|date:"d/m/Y" }}</td>
+      <td>{{ x.donante }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="vacio">Aún no hay entregas registradas a tu organización.</p>
+{% endif %}
+
+<script>
+  document.getElementById('otro').addEventListener('click', function () {
+    var base = document.querySelector('#renglones .renglon');
+    var copia = base.cloneNode(true);
+    copia.querySelector('select').value = '';
+    copia.querySelector('input').value = '';
+    document.getElementById('renglones').appendChild(copia);
+  });
+</script>
+{% endblock %}

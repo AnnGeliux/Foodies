@@ -1,0 +1,23 @@
+{% extends "tablero/base.html" %}
+{% block titulo %}Mapa del sistema{% endblock %}
+{% block ruta %}Mapa del sistema{% endblock %}
+{% block contenido %}
+<h1>Mapa del sistema</h1>
+<p class="sub">Las trece vistas del prototipo, su ruta real, el rol que las abre y el objeto de base de datos que consultan.</p>
+
+<table>
+  <thead><tr><th>#</th><th>Vista</th><th>Ruta</th><th>Roles</th><th>Objeto SQL</th><th>Qué hace</th></tr></thead>
+  <tbody>
+  {% for v in filas %}
+    <tr>
+      <td class="mono">{{ v.0 }}</td>
+      <td><b>{{ v.1 }}</b></td>
+      <td class="mono">{{ v.2 }}</td>
+      <td><span class="pill">{{ v.3 }}</span></td>
+      <td class="mono">{{ v.4 }}</td>
+      <td>{{ v.5 }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
