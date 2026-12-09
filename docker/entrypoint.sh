@@ -24,10 +24,14 @@ else:
     sys.exit("la base no respondió en 120 s")
 PY
 
-LISTO=$(psql "$DATABASE_URL" -tAc \
-  "select 1 from information_schema.columns
-    where table_schema = 'core' and table_name = 'organizaciones'
-      and column_name = 'documento_cifrado'" | tr -d '[:space:]')
+LISTO=$(psql "$DATABASE_URL" -tAc "
+  select 1
+    from pg_constraint c
+    join pg_class t on t.oid = c.conrelid
+    join pg_namespace n on n.oid = t.relnamespace
+   where n.nspname = 'core' and t.relname = 'usuarios_app'
+     and c.conname = 'ck_usuarios_ambito'
+     and pg_get_constraintdef(c.oid) like '%IS NULL%'" | tr -d '[:space:]')
 
 if [ "$LISTO" != "1" ]; then
   echo "== esquema ausente o anterior: se recrea =="
