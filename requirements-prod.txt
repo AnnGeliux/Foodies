@@ -1,0 +1,7 @@
+# Dependencias de producción. Las de desarrollo (pytest, ruff) viven en requirements.txt
+# y no se instalan en la imagen de Render.
+Django==5.2.19
+psycopg[binary]==3.3.9
+python-dotenv==1.2.4
+tzdata==2026.6
+gunicorn==23.0.0

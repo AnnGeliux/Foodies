@@ -1,0 +1,39 @@
+databases:
+  - name: foodies-db
+    databaseName: foodies
+    user: foodies
+    plan: free
+    region: oregon
+    postgresMajorVersion: "17"
+
+services:
+  - type: web
+    name: foodies-web
+    runtime: docker
+    plan: free
+    region: oregon
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /login/
+    autoDeploy: true
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: foodies-db
+          property: connectionString
+      - key: DJANGO_DEBUG
+        value: "0"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: FOODIES_CRYPTO_KEY
+        generateValue: true
+      - key: FOODIES_ADMIN_PASSWORD
+        generateValue: true
+      - key: FOODIES_ALMACEN_PASSWORD
+        generateValue: true
+      - key: FOODIES_REPORTES_PASSWORD
+        generateValue: true
+      - key: DJANGO_ALLOWED_HOSTS
+        value: localhost,127.0.0.1
+      - key: PYTHON_VERSION
+        value: "3.11.15"
